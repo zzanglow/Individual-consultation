@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>학생 상담 시간 신청</title>
+  <!-- Tabler Icons CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    :root {
+      --color-primary: #1D9E75;
+      --color-primary-hover: #157F5D;
+      --color-primary-light: #E1F5EE;
+      --color-danger: #E24B4A;
+      --color-danger-hover: #C93B3A;
+      --color-danger-light: #FCEBEB;
+      --color-bg-base: #F8FAF9;
+      --color-bg-card: #FFFFFF;
+      --color-bg-secondary: #F1F4F2;
+      --color-text-main: #2D3748;
+      --color-text-muted: #718096;
+      --color-text-light: #A0AEC0;
+      --border-radius-lg: 16px;
+      --border-radius-md: 10px;
+      --border-radius-sm: 6px;
+      --box-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.02);
+      --box-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--color-bg-base);
+      color: var(--color-text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    /* 로딩 인디케이터 */
+    .loading-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.85);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: opacity 0.3s ease;
+    }
+    .loading-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid var(--color-bg-secondary);
+      border-top-color: var(--color-primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 상단 네비게이션 헤더 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .top-bar .title-section h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--color-text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-bar .title-section h1 i {
+      color: var(--color-primary);
+    }
+
+    .tab-group {
+      display: flex;
+      background: var(--color-bg-secondary);
+      padding: 4px;
+      border-radius: var(--border-radius-md);
+    }
+
+    .tab-btn {
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--border-radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--color-bg-card);
+      color: var(--color-primary);
+      box-shadow: var(--box-shadow-sm);
+    }
+
+    /* 기본 화면 레이아웃 및 카드 디자인 */
+    .screen {
+      display: none;
+    }
+
+    .screen.visible {
+      display: block;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--color-bg-card);
+      border: 1px solid rgba(0,0,0,0.04);
+      border-radius: var(--border-radius-lg);
+      padding: 1.75rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--box-shadow-md);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--color-text-main);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title i {
+      color: var(--color-primary);
+      font-size: 18px;
+    }
+
+    /* 날짜 선택 탭 */
+    .date-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .date-tab {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: var(--border-radius-md);
+      border: 1px solid var(--color-bg-secondary);
+      background: var(--color-bg-card);
+      color: var(--color-text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .date-tab:hover {
+      border-color: var(--color-text-light);
+      background: var(--color-bg-base);
+    }
+
+    .date-tab.active {
+      background: var(--color-primary-light);
+      color: var(--color-primary-hover);
+      border-color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    /* 시간 슬롯 그리드 */
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .slot {
+      border: 1px solid var(--color-bg-secondary);
+      border-radius: var(--border-radius-md);
+      padding: 16px;
+      background: var(--color-bg-card);
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .slot.available {
+      cursor: pointer;
+    }
+
+    .slot.available:hover {
+      border-color: var(--color-primary);
+      background: var(--color-primary-light);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(29, 158, 117, 0.08);
+    }
+
+    .slot.booked {
+      background: var(--color-bg-secondary);
+      border-color: var(--color-bg-secondary);
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+
+    .slot.booked-by-me {
+      background: var(--color-primary-light);
+      border-color: var(--color-primary);
+      cursor: pointer;
+    }
+
+    .slot.booked-by-me:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(29, 158, 117, 0.12);
+    }
+
+    .slot-time {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .slot-status {
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .badge-available {
+      background: #EBF8F2;
+      color: var(--color-primary);
+    }
+
+    .badge-booked {
+      background: var(--color-bg-secondary);
+      color: var(--color-text-muted);
+    }
+
+    .badge-mine {
+      background: var(--color-primary);
+      color: #FFFFFF;
+    }
+
+    .cancel-hint {
+      display: block;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--color-text-muted);
+      text-decoration: underline;
+    }
+
+    /* 모달 다이얼로그 */
+    .modal-wrap {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.45);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      z-index: 1000;
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-wrap.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--color-bg-card);
+      border-radius: var(--border-radius-lg);
+      padding: 1.75rem;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: var(--box-shadow-md);
+      animation: modalSlide 0.25s ease-out;
+    }
+
+    @keyframes modalSlide {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--color-text-main);
+    }
+
+    .modal p {
+      font-size: 14px;
+      color: var(--color-text-muted);
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .modal input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--color-text-light);
+      border-radius: var(--border-radius-md);
+      font-size: 14px;
+      margin-bottom: 18px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .modal input:focus {
+      border-color: var(--color-primary);
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    /* 공통 버튼 */
+    .btn {
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--border-radius-md);
+      border: 1px solid var(--color-bg-secondary);
+      background: var(--color-bg-card);
+      color: var(--color-text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--color-bg-secondary);
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      border-color: var(--color-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--color-primary-hover);
+    }
+
+    .btn-danger {
+      background: var(--color-danger);
+      color: #FFFFFF;
+      border-color: var(--color-danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--color-danger-hover);
+    }
+
+    /* 토스트 알림 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: #2D3748;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 22px;
+      border-radius: 30px;
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+      z-index: 1100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 관리자 화면 내부 스타일 */
+    .admin-pass-wrap {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .admin-pass-wrap input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--color-text-light);
+      border-radius: var(--border-radius-md);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: var(--color-bg-secondary);
+      border-radius: var(--border-radius-md);
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--color-text-muted);
+      margin-top: 4px;
+    }
+
+    .notice {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      background: #EBF3F8;
+      border-left: 4px solid #3182CE;
+      border-radius: var(--border-radius-sm);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .notice i {
+      color: #3182CE;
+      margin-top: 2px;
+    }
+
+    .name-display {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--color-bg-secondary);
+      padding: 6px 12px;
+      border-radius: 20px;
+    }
+
+    .name-display span.user-name {
+      font-weight: 700;
+      color: var(--color-text-main);
+    }
+
+    .change-name {
+      font-size: 12px;
+      color: var(--color-primary);
+      cursor: pointer;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+
+    /* 관리자 목록 테이블 */
+    .admin-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--color-bg-secondary);
+      border-radius: var(--border-radius-md);
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .admin-table th {
+      padding: 12px;
+      border-bottom: 1px solid var(--color-bg-secondary);
+      font-weight: 600;
+      color: var(--color-text-muted);
+      background: var(--color-bg-secondary);
+    }
+
+    .admin-table td {
+      padding: 12px;
+      border-bottom: 1px solid var(--color-bg-secondary);
+      vertical-align: middle;
+    }
+
+    .admin-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .chip-done {
+      background: var(--color-primary-light);
+      color: var(--color-primary-hover);
+    }
+
+    .chip-empty {
+      background: var(--color-bg-secondary);
+      color: var(--color-text-muted);
+    }
+
+    .cancel-btn {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: var(--border-radius-sm);
+      border: 1px solid var(--color-danger);
+      background: transparent;
+      color: var(--color-danger);
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .cancel-btn:hover {
+      background: var(--color-danger-light);
+    }
+  </style>
+</head>
+<body>
+
+<!-- 글로벌 실시간 로딩 인디케이터 -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div style="font-size: 14px; font-weight: 600; color: var(--color-text-muted);">실시간 예약 상태 연결 중...</div>
+</div>
+
+<div class="app" style="position:relative">
+  <!-- 상단 영역 -->
+  <div class="top-bar">
+    <div class="title-section">
+      <h1><i class="ti ti-calendar-stats"></i> 학생 상담 신청</h1>
+      <div id="nameDisplay" class="name-display" style="margin-top:8px"></div>
+    </div>
+    <div class="tab-group">
+      <button class="tab-btn active" id="tab-student" onclick="showScreen('student')">학생 신청</button>
+      <button class="tab-btn" id="tab-admin" onclick="showScreen('admin')">관리자 모드</button>
+    </div>
+  </div>
+
+  <!-- 화면: 학생 신청 화면 -->
+  <div id="screen-student" class="screen visible">
+    <div class="card">
+      <div class="section-title"><i class="ti ti-calendar"></i> 상담 날짜 선택</div>
+      <div class="date-tabs" id="dateTabs"></div>
+      
+      <div class="section-title"><i class="ti ti-clock"></i> 상담 가능한 시간대</div>
+      <div class="slots-grid" id="slotsGrid"></div>
+    </div>
+  </div>
+
+  <!-- 화면: 관리자 화면 -->
+  <div id="screen-admin" class="screen">
+    <div class="card">
+      <div class="section-title"><i class="ti ti-shield-lock"></i> 관리자 인증</div>
+      <div class="admin-pass-wrap" id="adminLockSection">
+        <input type="password" id="adminPassInput" placeholder="관리자 비밀번호를 입력하세요" onkeydown="if(event.key==='Enter')adminLogin()">
+        <button class="btn btn-primary" onclick="adminLogin()">확인</button>
+      </div>
+      
+      <div id="adminContent" style="display:none">
+        <div class="stats-row" id="statsRow"></div>
+        <div class="notice">
+          <i class="ti ti-info-circle"></i>
+          <span>학생 이름과 현황 데이터는 실시간으로 표출되며 관리자만 조회 및 취소가 가능합니다.</span>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th style="width:110px">날짜</th>
+                <th style="width:110px">시간</th>
+                <th>예약 학생 이름</th>
+                <th style="width:90px">예약 상태</th>
+                <th style="width:70px">관리</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 공통 입력 모달 -->
+  <div class="modal-wrap" id="modalWrap">
+    <div class="modal">
+      <h3 id="modalTitle">상담 신청</h3>
+      <p id="modalDesc"></p>
+      <input type="text" id="modalNameInput" placeholder="이름을 입력하세요" maxlength="15">
+      <div class="modal-btns">
+        <button class="btn" onclick="closeModal()">취소</button>
+        <button class="btn btn-primary" onclick="confirmBook()">신청완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 메시지 -->
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- Firebase Modular SDK & Auth & Firestore SDK 로드 -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  // 요청하신 정밀 날짜 및 시간 데이터 설계
+  const SCHEDULE_DATA = [
+    {
+      date: "5/27(수)",
+      times: ["13:00~13:30", "18:10~18:40", "18:50~19:20"]
+    },
+    {
+      date: "5/28(목)",
+      times: ["13:00~13:30", "17:00~17:30", "17:40~18:10", "18:20~18:50"]
+    },
+    {
+      date: "5/29(금)",
+      times: ["13:00~13:30"]
+    },
+    {
+      date: "6/1(월)",
+      times: ["13:00~13:30", "18:10~18:40", "18:50~19:20"]
+    },
+    {
+      date: "6/2(화)",
+      times: ["17:00~17:30", "17:40~18:10", "18:20~18:50"]
+    }
+  ];
+
+  const ADMIN_PASS = "1234";
+  const NAME_KEY = "consult-user-fullname";
+
+  let selectedDateIndex = 0;
+  let pendingSlot = null; // { dateIndex, timeStr }
+  let schedule = {};      // 실시간 바인딩될 로컬 맵 객체 {"날짜__시간": "학생이름"}
+  let myName = "";
+  let currentUser = null;
+  let isAdminAuthenticated = false;
+
+  // Firebase 및 App ID 전역 환경 설정 바인딩
+  const appId = typeof __app_id !== 'undefined' ? __app_id : 'student-consultation-app-unique';
+  const firebaseConfig = typeof __firebase_config !== 'undefined' 
+    ? JSON.parse(__firebase_config) 
+    : {
+        apiKey: "",
+        authDomain: "student-consultation-app-unique.firebaseapp.com",
+        projectId: "student-consultation-app-unique",
+        storageBucket: "student-consultation-app-unique.appspot.com",
+        messagingSenderId: "12345678",
+        appId: "1:12345678:web:abcde12345"
+      };
+
+  // Firebase 앱 및 서비스 연결 생성
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // Firestore 데이터베이스 참조 컬렉션 선언 (공용 데이터 저장소 규칙 준수)
+  const reservationsCollectionRef = collection(db, 'artifacts', appId, 'public', 'data', 'consult_reservations');
+
+  // 스토리지 슬롯 생성용 키 헬퍼 (예: "5_27_수_13_00_13_30")
+  function makeSlotKey(dateStr, timeStr) {
+    return `${dateStr}__${timeStr}`.replace(/[\/()~:]/g, '_');
+  }
+
+  // 익명 인증 보안 연결 프로세스 시작
+  async function initAuthentication() {
+    try {
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        await signInWithCustomToken(auth, __initial_auth_token);
+      } else {
+        await signInAnonymously(auth);
+      }
+    } catch (err) {
+      console.error("Firebase Auth 인증 진행 도중 문제가 생겼습니다:", err);
+      showToast("네트워크 연결을 확인해 주세요.");
+    }
+  }
+
+  // 로컬 기기 사용자 이름 로드
+  function loadMyName() {
+    try {
+      myName = localStorage.getItem(NAME_KEY) || "";
+    } catch(e) {
+      myName = "";
+    }
+  }
+
+  function saveMyName(name) {
+    myName = name;
+    try {
+      localStorage.setItem(NAME_KEY, name);
+    } catch(e) {
+      console.error(e);
+    }
+  }
+
+  // 상단 이름바 렌더링
+  function renderNameDisplay() {
+    const el = document.getElementById("nameDisplay");
+    if (myName) {
+      el.innerHTML = `
+        <i class="ti ti-user"></i>
+        <span>신청자: <span class="user-name">${escapeHtml(myName)}</span></span>
+        &nbsp;&nbsp;<span class="change-name" id="btnChangeName">이름 변경</span>
+      `;
+      document.getElementById("btnChangeName").onclick = changeName;
+    } else {
+      el.innerHTML = `
+        <span class="change-name" id="btnRegisterName">
+          <i class="ti ti-user-plus"></i> 이름 등록 후 신청 가능합니다.
+        </span>
+      `;
+      document.getElementById("btnRegisterName").onclick = changeName;
+    }
+  }
+
+  function changeName() {
+    const newName = prompt("본인의 실명을 입력해 주세요 (신청자 기록용):");
+    if (newName && newName.trim()) {
+      saveMyName(newName.trim());
+      renderNameDisplay();
+      renderSlots();
+      if (isAdminAuthenticated) {
+        renderAdminTable();
+      }
+    }
+  }
+
+  // 화면 탭 전환
+  window.showScreen = function(screenId) {
+    document.querySelectorAll(".screen").forEach(el => el.classList.remove("visible"));
+    document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+    
+    document.getElementById("screen-" + screenId).classList.add("visible");
+    document.getElementById("tab-" + screenId).classList.add("active");
+  };
+
+  // 날짜 탭 생성
+  function renderDateTabs() {
+    const el = document.getElementById("dateTabs");
+    el.innerHTML = SCHEDULE_DATA.map((item, index) => {
+      const activeClass = index === selectedDateIndex ? " active" : "";
+      return `<button class="date-tab${activeClass}" data-index="${index}">${item.date}</button>`;
+    }).join("");
+
+    // 날짜 선택 이벤트 바인딩
+    el.querySelectorAll(".date-tab").forEach(btn => {
+      btn.onclick = () => {
+        const idx = parseInt(btn.getAttribute("data-index"));
+        selectDate(idx);
+      };
+    });
+  }
+
+  function selectDate(index) {
+    selectedDateIndex = index;
+    renderDateTabs();
+    renderSlots();
+  }
+
+  // 특정 시간 슬롯들 렌더링
+  function renderSlots() {
+    const el = document.getElementById("slotsGrid");
+    const activeData = SCHEDULE_DATA[selectedDateIndex];
+    
+    if (!activeData) return;
+
+    el.innerHTML = activeData.times.map(t => {
+      const key = makeSlotKey(activeData.date, t);
+      const bookedName = schedule[key];
+      const isMine = bookedName && bookedName === myName;
+
+      if (bookedName && !isMine) {
+        // 이미 다른 사람이 예약 완료한 경우
+        return `
+          <div class="slot booked">
+            <div class="slot-time"><i class="ti ti-clock"></i> ${t}</div>
+            <div class="slot-status">
+              <span class="badge-status badge-booked">
+                <i class="ti ti-lock"></i> 예약완료
+              </span>
+            </div>
+          </div>
+        `;
+      } else if (isMine) {
+        // 내가 예약한 경우
+        return `
+          <div class="slot booked-by-me" data-date="${activeData.date}" data-time="${t}">
+            <div class="slot-time"><i class="ti ti-clock"></i> ${t}</div>
+            <div class="slot-status">
+              <span class="badge-status badge-mine">
+                <i class="ti ti-circle-check-filled"></i> 나의 상담 예약
+              </span>
+            </div>
+            <span class="cancel-hint">클릭하여 예약 취소</span>
+          </div>
+        `;
+      } else {
+        // 신청 가능한 경우
+        return `
+          <div class="slot available" data-idx="${selectedDateIndex}" data-time="${t}">
+            <div class="slot-time"><i class="ti ti-clock"></i> ${t}</div>
+            <div class="slot-status">
+              <span class="badge-status badge-available">
+                <i class="ti ti-clock-play"></i> 신청하기
+              </span>
+            </div>
+          </div>
+        `;
+      }
+    }).join("");
+
+    // 이벤트 바인딩
+    el.querySelectorAll(".slot.available").forEach(item => {
+      item.onclick = () => {
+        const idx = parseInt(item.getAttribute("data-idx"));
+        const timeStr = item.getAttribute("data-time");
+        openModal(idx, timeStr);
+      };
+    });
+
+    el.querySelectorAll(".slot.booked-by-me").forEach(item => {
+      item.onclick = () => {
+        const d = item.getAttribute("data-date");
+        const t = item.getAttribute("data-time");
+        cancelMine(d, t);
+      };
+    });
+  }
+
+  // 신청 예약 모달 제어
+  function openModal(dateIndex, timeStr) {
+    if (!myName) {
+      const inputName = prompt("상담 예약을 진행하기 전에 본인의 이름을 입력해 주세요:");
+      if (!inputName || !inputName.trim()) {
+        showToast("이름을 등록해야 예약할 수 있습니다.");
+        return;
+      }
+      saveMyName(inputName.trim());
+      renderNameDisplay();
+    }
+
+    pendingSlot = { dateIndex, timeStr };
+    const dateStr = SCHEDULE_DATA[dateIndex].date;
+    
+    document.getElementById("modalTitle").textContent = "상담 시간 신청하기";
+    document.getElementById("modalDesc").innerHTML = `선택하신 시간대:<br><strong>${dateStr} ${timeStr}</strong>`;
+    document.getElementById("modalNameInput").value = myName;
+    document.getElementById("modalWrap").classList.add("open");
+    
+    setTimeout(() => {
+      document.getElementById("modalNameInput").focus();
+    }, 150);
+  }
+
+  window.closeModal = function() {
+    document.getElementById("modalWrap").classList.remove("open");
+    pendingSlot = null;
+  };
+
+  // 학생 예약을 확정하는 실시간 DB 동기화 로직
+  window.confirmBook = async function() {
+    if (!currentUser) {
+      showToast("인증 세션이 유실되었습니다. 새로고침 후 다시 시도해 주세요.");
+      return;
+    }
+    if (!pendingSlot) return;
+
+    const inputName = document.getElementById("modalNameInput").value.trim();
+    if (!inputName) {
+      showToast("이름을 정확하게 입력해 주세요.");
+      return;
+    }
+
+    saveMyName(inputName);
+    renderNameDisplay();
+
+    const dateStr = SCHEDULE_DATA[pendingSlot.dateIndex].date;
+    const timeStr = pendingSlot.timeStr;
+    const key = makeSlotKey(dateStr, timeStr);
+
+    // [중복 선점 방지] Firestore 실시간 데이터 재검증
+    try {
+      const docRef = doc(reservationsCollectionRef, key);
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists() && docSnap.data().studentName) {
+        showToast("죄송합니다. 방금 전 다른 학생이 신청을 완료한 시간대입니다.");
+        closeModal();
+        return;
+      }
+
+      // Firestore에 데이터 쓰기 요청
+      await setDoc(docRef, {
+        studentName: inputName,
+        createdAt: new Date().toISOString(),
+        studentUid: currentUser.uid
+      });
+
+      closeModal();
+      showToast("성공적으로 상담 신청이 예약 완료되었습니다!");
+    } catch (e) {
+      console.error(e);
+      showToast("예약 저장 도중 에러가 발생했습니다. 다시 시도해 주세요.");
+    }
+  };
+
+  // 본인 예약 취소 처리
+  async function cancelMine(dateStr, timeStr) {
+    const confirmResult = confirm(`[${dateStr} ${timeStr}]\n해당 상담 예약을 정말로 취소하시겠습니까?`);
+    if (!confirmResult) return;
+
+    const key = makeSlotKey(dateStr, timeStr);
+    try {
+      const docRef = doc(reservationsCollectionRef, key);
+      const docSnap = await getDoc(docRef);
+
+      if (docSnap.exists() && docSnap.data().studentName === myName) {
+        await deleteDoc(docRef);
+        showToast("예약이 정상적으로 취소되었습니다.");
+      } else {
+        showToast("예약 취소 권한이 만료되었거나 일치하지 않습니다.");
+      }
+    } catch (e) {
+      console.error(e);
+      showToast("취소 처리 중 요류가 발생했습니다.");
+    }
+  }
+
+  // 관리자 로그인 검증
+  window.adminLogin = function() {
+    const pass = document.getElementById("adminPassInput").value;
+    if (pass === ADMIN_PASS) {
+      isAdminAuthenticated = true;
+      document.getElementById("adminLockSection").style.display = "none";
+      document.getElementById("adminContent").style.display = "block";
+      renderAdminTable();
+      showToast("관리자 인증에 성공했습니다.");
+    } else {
+      showToast("비밀번호가 일치하지 않습니다.");
+    }
+  };
+
+  // 관리자 신청 현황판 실시간 연계 렌더링
+  function renderAdminTable() {
+    if (!isAdminAuthenticated) return;
+
+    let totalSlots = 0;
+    let bookedSlots = 0;
+    const rows = [];
+
+    SCHEDULE_DATA.forEach((dayData) => {
+      dayData.times.forEach(t => {
+        totalSlots++;
+        const key = makeSlotKey(dayData.date, t);
+        const bookedStudent = schedule[key] || "";
+        
+        if (bookedStudent) {
+          bookedSlots++;
+        }
+
+        rows.push(`
+          <tr>
+            <td style="font-weight: 500;">${dayData.date}</td>
+            <td><strong>${t}</strong></td>
+            <td>
+              ${bookedStudent ? `<span style="color: var(--color-text-main); font-weight: 600;">${escapeHtml(bookedStudent)}</span>` : '<span style="color: var(--color-text-light);">—</span>'}
+            </td>
+            <td>
+              ${bookedStudent ? '<span class="chip chip-done">예약 완료</span>' : '<span class="chip chip-empty">신청 대기</span>'}
+            </td>
+            <td>
+              ${bookedStudent ? `<button class="cancel-btn" data-date="${dayData.date}" data-time="${t}" data-student="${escapeHtml(bookedStudent)}">강제 취소</button>` : ''}
+            </td>
+          </tr>
+        `);
+      });
+    });
+
+    document.getElementById("adminTableBody").innerHTML = rows.join("");
+
+    // 관리자 취소 이벤트 바인딩
+    document.querySelectorAll(".admin-table .cancel-btn").forEach(btn => {
+      btn.onclick = () => {
+        const d = btn.getAttribute("data-date");
+        const t = btn.getAttribute("data-time");
+        const name = btn.getAttribute("data-student");
+        adminForceCancel(d, t, name);
+      };
+    });
+    
+    // 현황 통계 수치 바인딩
+    const emptySlots = totalSlots - bookedSlots;
+    document.getElementById("statsRow").innerHTML = `
+      <div class="stat-box">
+        <div class="stat-num" style="color: var(--color-text-main);">${totalSlots}</div>
+        <div class="stat-lbl">총 상담 시간대</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" style="color: var(--color-primary);">${bookedSlots}</div>
+        <div class="stat-lbl">예약 완료</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" style="color: var(--color-text-muted);">${emptySlots}</div>
+        <div class="stat-lbl">예약 가능 대기</div>
+      </div>
+    `;
+  }
+
+  // 관리자 강제 권한 취소 기능
+  async function adminForceCancel(dateStr, timeStr, studentName) {
+    const isConfirm = confirm(`[관리자 확인]\n${dateStr} ${timeStr}의 [${studentName}] 학생 예약을 강제로 취소하시겠습니까?`);
+    if (!isConfirm) return;
+
+    const key = makeSlotKey(dateStr, timeStr);
+    try {
+      await deleteDoc(doc(reservationsCollectionRef, key));
+      showToast("관리자 권한으로 예약을 취소하였습니다.");
+    } catch(e) {
+      console.error(e);
+      showToast("데이터를 삭제하는 도중 문제가 생겼습니다.");
+    }
+  }
+
+  // 간이 알림 메시지 (토스트)
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(() => {
+      el.classList.remove("show");
+    }, 2500);
+  }
+
+  // HTML 이스케이프 헬퍼
+  function escapeHtml(str) {
+    if (!str) return '';
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  // 최상위 라이프사이클 이니셜라이저 실행
+  async function startApp() {
+    loadMyName();
+    renderNameDisplay();
+    renderDateTabs();
+
+    // 1단계: 인증 프로세스 활성화 (RULE 3 준수)
+    await initAuthentication();
+
+    // 2단계: 인증 관찰자 구독 처리 및 실시간 통신 활성화
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        // [핵심] Firestore 데이터 가져오기 및 실시간 연동 (Rule 3 가드 준수)
+        onSnapshot(reservationsCollectionRef, 
+          (querySnapshot) => {
+            const nextSchedule = {};
+            querySnapshot.forEach((doc) => {
+              const data = doc.data();
+              if (data && data.studentName) {
+                nextSchedule[doc.id] = data.studentName;
+              }
+            });
+            schedule = nextSchedule;
+
+            // 로딩 상태 숨김
+            document.getElementById("loadingOverlay").classList.add("hidden");
+
+            // UI 렌더링 동기화
+            renderSlots();
+            if (isAdminAuthenticated) {
+              renderAdminTable();
+            }
+          }, 
+          (error) => {
+            console.error("실시간 예약 데이터 수신 오류:", error);
+            showToast("실시간 예약을 업데이트하지 못했습니다.");
+          }
+        );
+      }
+    });
+  }
+
+  // 시작점 트리거 실행
+  startApp();
+</script>
+
+</body>
+</html>
